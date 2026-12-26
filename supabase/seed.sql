@@ -1,0 +1,2 @@
+-- No demo users or public works are installed into a connected database.
+-- After creating the first user in Supabase Auth, run docs/bootstrap-admin.sql.
