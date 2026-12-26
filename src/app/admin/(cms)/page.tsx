@@ -19,16 +19,14 @@ export default async function Dashboard() {
       label: "作品總數",
       value: data.works.length,
       icon: Layers3,
-      note: "每個想法的起點",
     },
     {
       label: "編輯中的作品",
       value: data.works.filter((w) => (one(w.work_drafts)?.revision ?? 0) > 0)
         .length,
       icon: PencilRuler,
-      note: "創作正在發生",
     },
-    { label: "等待審核", value: pending, icon: Clock3, note: "準備好被看見" },
+  { label: "等待審核", value: pending, icon: Clock3 },
     {
       label: "已公開作品",
       value: data.works.filter((w) => w.publication_status === "published")
@@ -55,7 +53,7 @@ export default async function Dashboard() {
       <PageHeading
         eyebrow="YOUR CREATIVE WORKSPACE"
         title={`你好，${data.actor.profile.display_name || "創作者"}`}
-        description="從這裡掌握進度，讓每一份創作好好發生。"
+        description=""
       >
         <Link
           className="button primary"
@@ -68,11 +66,6 @@ export default async function Dashboard() {
       <section className="welcome-strip">
         <div>
           <span className="eyebrow">DCT 18TH / CONTENT STUDIO</span>
-          <h2>
-            讓想法成形，
-            <br />
-            讓作品發聲。
-          </h2>
           <p>儲存草稿 → 組長送審 → 管理員發布</p>
         </div>
         <div className="strip-art" aria-hidden="true">
@@ -81,13 +74,6 @@ export default async function Dashboard() {
           <i />
           <b>18</b>
         </div>
-        <span className="strip-note">
-          CREATE.
-          <br />
-          CONNECT.
-          <br />
-          EXHIBIT.
-        </span>
       </section>
       <section className="stats-grid">
         {stats.map((s) => (
@@ -139,12 +125,6 @@ export default async function Dashboard() {
           )}
         </section>
         <section className="panel guide-card">
-          <span className="eyebrow">A LITTLE REMINDER</span>
-          <h2>
-            儲存，是創作的延續。
-            <br />
-            發布，是與世界的見面。
-          </h2>
           <p>
             編輯中的內容只有你和團隊看得到。送審後會留下固定版本，管理員核准並發布後，前端才可讀取新的正式內容。
           </p>
