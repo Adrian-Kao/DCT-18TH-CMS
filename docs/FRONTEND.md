@@ -64,4 +64,10 @@ const response = await fetch("https://YOUR_CMS_DOMAIN/api/v1/works", {
 });
 ```
 
-官網不應使用 `/api/admin/*`、`/api/work`、`/api/manage` 或私人素材 API。這些端點只供 CMS 同源登入操作。Swagger 在 `/api-docs`；機器可讀規格在 `/api/openapi`，離線版本在 `docs/openapi.json`。
+官網不應使用 `/api/admin/*`、`/api/work`、`/api/manage` 或私人素材 API。這些端點只供 CMS 同源登入操作。
+
+Swagger 文件已獨立為 [api.html](../api.html)。下載這一個檔案後直接用瀏覽器開啟即可，JavaScript、CSS 與規格皆已內嵌，無須啟動 CMS 或連線 CDN。頁面保留後臺操作影響、欄位映射、完整請求 / 回應 Schema，並可下載 OpenAPI JSON。
+
+「CMS 網址」欄位只更新文件範例及下載規格；獨立文件關閉 Try it out，不會送出 API 請求。可用 [openapi.json](openapi.json) 匯入開發工具測試公開 API。管理 API 的同源限制維持不變，不接受從離線文件或其他網站直接登入與修改資料。
+
+CMS 已移除 `/api-docs`、`/api/openapi`，也不提供 `/api.html`。API 修改後，由 CMS 團隊執行 `npm run api:export` 重新產生並交付兩份文件。

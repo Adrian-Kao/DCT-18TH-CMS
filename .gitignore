@@ -10,3 +10,4 @@ supabase/.temp/
 supabase/.branches/
 .npm-cache/
 *.log
+/.admin-onboarding.local.json

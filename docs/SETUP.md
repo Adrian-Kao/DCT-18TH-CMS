@@ -95,7 +95,7 @@ CMS 部署於支援 Next.js Node 伺服器的環境。設定 `.env.example` 中�
 
 `FRONTEND_ORIGINS` 是精確 Origin 清單，如 `https://exhibition.example,http://localhost:3001`，不可含子路徑。只有公開讀取 API 支援跨來源，登入與管理寫入要求同源 Origin。
 
-Swagger 在 `/api-docs`，完整前端資料欄位及快取方式見 [FRONTEND.md](FRONTEND.md)。帳號、登入方式的修改不影響公開作品 API。
+Swagger 是獨立的 [api.html](../api.html)，可用瀏覽器離線開啟，不隨 CMS 路由提供。完整前端資料欄位及快取方式見 [FRONTEND.md](FRONTEND.md)。帳號、登入方式的修改不影響公開作品 API。
 
 ## 連線後驗收
 

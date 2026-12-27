@@ -107,10 +107,13 @@ export const openApiDocument = {
   info: {
     title: "DCT 18th CMS · 前端串接 API",
     version: "1.0.0",
-    description: `本專案只提供 CMS 與 API，官網維持獨立設計。公開 API 無須登入；只讀 published_works，不提供草稿、Email 或審核意見。\n\n${effectDescription}\n\n公開回應使用 no-store。前端亦須停用 fetch / ISR 快取，或自行實作重新驗證；Swagger 文件本身不會修改前端程式。\n\n**登入方式**：在同網域 /admin/login 完成白名單 Email／密碼登入 後使用 Try it out。寫入請求需同源 Origin；不接受任意 Bearer token，也不開放跨網域管理操作。圖片與連結僅接受程式定義格式；連結須為 http、https 或 mailto。`,
+    description: `本專案只提供 CMS 與 API，官網維持獨立設計。公開 API 無須登入；只讀 published_works，不提供草稿、Email 或審核意見。\n\n${effectDescription}\n\n公開回應使用 no-store。前端亦須停用 fetch / ISR 快取，或自行實作重新驗證；文件本身不會修改前端程式。\n\n**登入方式**：管理 API 只供 CMS 同源操作，需在 /admin/login 完成白名單 Email／密碼登入。寫入請求需同源 Origin；不接受任意 Bearer token，也不開放跨網域管理操作。獨立 api.html 提供離線查閱與 OpenAPI 下載，不執行登入或 API 請求。圖片與連結僅接受程式定義格式；連結須為 http、https 或 mailto。`,
   },
   servers: [
-    { url: "/", description: "目前 CMS 主機；前端改用已部署的 CMS 網址" },
+    {
+      url: "http://localhost:3000",
+      description: "本機 CMS 範例；串接時替換成正式 CMS 網址",
+    },
   ],
   tags: [
     {
@@ -354,7 +357,7 @@ export const openApiDocument = {
         in: "cookie",
         name: "sb-<project-ref>-auth-token",
         description:
-          "由 Supabase SSR 管理的登入 Cookie，名稱依專案且可能分塊。請先用本站 Email／密碼登入；Try it out 自動帶 Cookie，不需手動輸入。",
+          "由 Supabase SSR 管理的登入 Cookie，名稱依專案且可能分塊。管理 API 由 CMS 的同源登入工作階段呼叫；獨立 api.html 不收集 Cookie 或執行管理操作。",
       },
     },
     schemas: {

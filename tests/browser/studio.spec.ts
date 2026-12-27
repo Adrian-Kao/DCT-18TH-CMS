@@ -1,4 +1,7 @@
 import { test, expect } from "@playwright/test";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 test("public routes do not publish sample content and private routes require login", async ({
   page,
   request,
@@ -25,6 +28,9 @@ test("public routes do not publish sample content and private routes require log
     "password",
   );
   await expect(page.getByRole("button", { name: /Google/ })).toHaveCount(0);
+  await expect(
+    page.getByRole("link", { name: /Swagger|API 文件/ }),
+  ).toHaveCount(0);
   const crossOrigin = await request.post("/api/work", {
     headers: { Origin: "https://untrusted.example" },
     data: { action: "save" },
@@ -40,6 +46,9 @@ test("editor edits metadata, autosaves, recovers and renders the same preview", 
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("/demo");
+  await expect(
+    page.getByRole("link", { name: /Swagger|API 文件/ }),
+  ).toHaveCount(0);
   await expect(
     page.getByRole("heading", { name: "在訊號之間", exact: true }).first(),
   ).toBeVisible();
@@ -123,19 +132,12 @@ test("asset drawer and responsive preview remain usable on a phone", async ({
   });
 });
 
-test("Swagger loads the real contract and public API reports missing configuration", async ({
-  page,
+test("documentation is removed from the website and public API remains available", async ({
   request,
 }) => {
-  const errors: string[] = [];
-  page.on("pageerror", (e) => errors.push(e.message));
-  await page.goto("/api-docs");
-  await expect(page.locator(".swagger-ui")).toBeVisible();
-  await expect(
-    page.locator(".swagger-ui").getByText("/api/v1/works", { exact: true }),
-  ).toBeVisible();
-  const spec = await request.get("/api/openapi");
-  expect((await spec.json()).openapi).toBe("3.1.0");
+  for (const path of ["/api-docs", "/api/openapi", "/api.html"]) {
+    expect((await request.get(path)).status()).toBe(404);
+  }
   const res = await request.get("/api/v1/works", {
     headers: { Origin: "http://localhost:3001" },
   });
@@ -144,5 +146,76 @@ test("Swagger loads the real contract and public API reports missing configurati
     "http://localhost:3001",
   );
   expect(await res.json()).toHaveProperty("error");
+});
+
+test("standalone api.html opens offline, shows schemas and downloads its embedded spec", async ({
+  page,
+  context,
+}, testInfo) => {
+  const errors: string[] = [];
+  const remoteRequests: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("request", (request) => {
+    if (/^https?:/.test(request.url())) remoteRequests.push(request.url());
+  });
+  await context.setOffline(true);
+  await page.goto(pathToFileURL(resolve("api.html")).href);
+  await expect(
+    page.getByRole("heading", { name: "CMS API 與前端串接文件" }),
+  ).toBeVisible();
+  await expect(page.locator("#effects tbody tr")).toHaveCount(7);
+  await expect(
+    page.locator(".swagger-ui").getByText("/api/v1/works", { exact: true }),
+  ).toBeVisible();
+  const operation = page
+    .locator(".opblock")
+    .filter({ has: page.getByText("/api/v1/works", { exact: true }) });
+  await operation.locator(".opblock-summary-control").click();
+  await expect(
+    operation.getByText("view", { exact: true }).first(),
+  ).toBeVisible();
+  const responseExample = operation.locator(".responses-wrapper pre").first();
+  await expect(responseExample).toContainText('"slug"');
+  await expect(responseExample).toContainText('"title"');
+  await expect(page.locator(".errors-wrapper")).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: /Try it out|Execute/ }),
+  ).toHaveCount(0);
+  await page
+    .getByLabel("CMS 網址", { exact: true })
+    .fill("https://cms.example.test");
+  await page.getByRole("button", { name: "更新範例網址" }).click();
+  await expect(page.locator("#fetch-example")).toContainText(
+    "https://cms.example.test/api/v1/works?view=full",
+  );
+  expect(await page.locator("#fetch-example").textContent()).toContain("\n");
+  await expect(responseExample).toContainText('"slug"');
+  await expect(page.locator(".errors-wrapper")).toHaveCount(0);
+  const downloading = page.waitForEvent("download");
+  await page.getByRole("button", { name: "下載 OpenAPI JSON" }).click();
+  const download = await downloading;
+  const output = testInfo.outputPath("openapi.json");
+  await download.saveAs(output);
+  const spec = JSON.parse(readFileSync(output, "utf8"));
+  expect(spec.openapi).toBe("3.1.0");
+  expect(spec.servers[0].url).toBe("https://cms.example.test");
+  expect(spec.paths).toHaveProperty("/api/work");
+  expect(spec.components.schemas).toHaveProperty("PublicWork");
+  await page
+    .getByLabel("CMS 網址", { exact: true })
+    .fill("https://cms.example.test/admin");
+  await page.getByRole("button", { name: "更新範例網址" }).click();
+  await expect(page.getByRole("status")).toContainText("不含帳密、子路徑");
+  await page.screenshot({
+    path: testInfo.outputPath("api-document-desktop.png"),
+    fullPage: true,
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth,
+    ),
+  ).toBe(false);
+  expect(remoteRequests).toEqual([]);
   expect(errors).toEqual([]);
 });

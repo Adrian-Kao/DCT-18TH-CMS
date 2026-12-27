@@ -165,12 +165,23 @@ describe("public API and frontend contract", () => {
     ).toBe(204);
     vi.unstubAllEnvs();
   });
-  it("exports the same valid OpenAPI 3.1 contract served by Swagger", async () => {
+  it("embeds the same valid OpenAPI 3.1 contract in the standalone HTML and JSON", async () => {
     expect(JSON.parse(readFileSync("docs/openapi.json", "utf8"))).toEqual(
       openApiDocument,
     );
-    await expect(
-      SwaggerParser.validate(structuredClone(openApiDocument) as never),
-    ).resolves.toHaveProperty("openapi", "3.1.0");
+    const html = readFileSync("api.html", "utf8");
+    const embedded = html.match(
+      /<script id="openapi-document" type="application\/json">([\s\S]*?)<\/script>/,
+    )?.[1];
+    expect(JSON.parse(embedded!)).toEqual(openApiDocument);
+    const resolved = await SwaggerParser.validate(
+      structuredClone(openApiDocument) as never,
+      { resolve: { external: false }, dereference: { circular: false } },
+    );
+    expect(resolved).toHaveProperty("openapi", "3.1.0");
+    const display = html.match(
+      /<script id="openapi-display" type="application\/json">([\s\S]*?)<\/script>/,
+    )?.[1];
+    expect(JSON.parse(display!)).toEqual(resolved);
   });
 });

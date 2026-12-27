@@ -2,7 +2,6 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  ArrowUpRight,
   LayoutDashboard,
   Layers3,
   ImageIcon,
@@ -14,7 +13,6 @@ import {
   Radio,
   Menu,
   X,
-  BookOpen,
 } from "lucide-react";
 import { useState } from "react";
 import { browserClient } from "@/lib/supabase/browser";
@@ -131,11 +129,6 @@ export function AdminShell({
             </p>
             <span>MAKE IDEAS VISIBLE.</span>
           </div>
-          <Link className="nav-item" href="/api-docs" target="_blank">
-            <BookOpen size={16} />
-            Swagger API 文件
-            <ArrowUpRight size={14} />
-          </Link>
           <div className="user-card">
             <span className="avatar">{name.slice(0, 1)}</span>
             <div>

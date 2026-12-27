@@ -26,7 +26,7 @@ export default async function Dashboard() {
         .length,
       icon: PencilRuler,
     },
-  { label: "等待審核", value: pending, icon: Clock3 },
+    { label: "等待審核", value: pending, icon: Clock3 },
     {
       label: "已公開作品",
       value: data.works.filter((w) => w.publication_status === "published")

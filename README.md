@@ -12,7 +12,7 @@
 | Puck 編輯器       | 9 種內容區塊、拖曳排序、桌機 / 手機預覽、自動儲存與衝突保護 |
 | Next.js API       | 驗證身分、檢查角色與組別、圖片處理、發布及公開資料查詢      |
 | Supabase          | Auth、PostgreSQL、RLS、私人素材與公開圖片 Storage           |
-| Swagger / OpenAPI | 可操作的 API 文件、資料格式、後臺操作影響與前端欄位對照     |
+| Swagger / OpenAPI | 獨立離線 API 文件、資料格式、後臺操作影響與前端欄位對照     |
 
 作品歸屬組別，同組帳號共同編輯。草稿、送審快照與正式內容分開保存；官網只取得已發布版本。技術版本固定於 [package.json](package.json) 與 lockfile。
 
@@ -26,8 +26,8 @@ npm run dev
 ```
 
 - 管理入口：<http://localhost:3000>
-- Swagger API 文件：<http://localhost:3000/api-docs>
-- OpenAPI JSON：<http://localhost:3000/api/openapi>
+- 獨立 Swagger API 文件：[api.html](api.html)，直接用瀏覽器開啟，無須啟動 CMS。
+- OpenAPI JSON：[docs/openapi.json](docs/openapi.json)，也能從 HTML 內下載。
 - 後臺登入：<http://localhost:3000/admin/login>
 - 離線示範（需設定 CMS_ENABLE_DEMO=true）：<http://localhost:3000/demo>
 
@@ -74,7 +74,11 @@ CMS_ENABLE_DEMO=false
 
 ## Swagger 與前端連動
 
-Swagger 位於 /api-docs，即時規格位於 /api/openapi，離線規格是 [docs/openapi.json](docs/openapi.json)。管理 API 需同源登入；Try it out 的寫入操作會實際修改資料。修改契約後執行 npm run api:export，請求驗證與文件共用 Zod Schema。
+Swagger 已獨立為專案根目錄的 [api.html](api.html)，內含規格、Swagger JavaScript / CSS、後臺操作影響與欄位對照，可離線開啟或直接交給前端團隊。網站不再提供 `/api-docs`、`/api/openapi`，登入頁與側欄也沒有文件入口。HTML 放在根目錄而非 `public`，不會成為 CMS 的 `/api.html` 路由。
+
+文件提供唯讀查閱，關閉 Try it out，不會執行登入或管理請求。「CMS 網址」只更新範例與下載規格；需測試 API 時，可將 [docs/openapi.json](docs/openapi.json) 匯入開發工具。公開 API 不需登入；管理 API 仍需 CMS 同源登入與授權，未放寬 CORS 或來源驗證。
+
+修改契約後執行 `npm run api:export`，同時重新產生 `api.html` 與 `docs/openapi.json`；請求驗證與文件共用 Zod Schema。Swagger 靜態套件只用於產生文件，不再載入網站程式。
 
 | 公開 API                    | 前端用途               |
 | --------------------------- | ---------------------- |

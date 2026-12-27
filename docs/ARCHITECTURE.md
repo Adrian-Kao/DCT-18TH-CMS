@@ -67,4 +67,6 @@ Supabase Auth 驗證 Email 與密碼，Supabase Auth 管理 session。伺服器�
 
 原 frontend 保留自己的首頁、3D、導覽及 WorkContent。CMS 只有管理頁與 /api/v1 公開資料。完整串接步驟與原 mockWorks 相容欄位見 [FRONTEND.md](FRONTEND.md)。只保留編輯器內的示意預覽元件，並不把它當成官網版型。
 
-Swagger /api-docs 從 /api/openapi 載入 OpenAPI 3.1。寫入請求 Schema 與 handler 共用 src/lib/api-contract.ts；公開 DTO 由 src/lib/public-contract.ts 定義。操作影響與欄位映射也與文件頁共用來源。離線規格由 npm run api:export 產生，測試驗證它與即時規格一致。
+Swagger 獨立為根目錄的 api.html，透過內嵌資源與 OpenAPI 3.1 規格離線呈現，不從 CMS 載入文件。原 /api-docs 與 /api/openapi 路由及站內入口已移除；公開與管理 API 保留。
+
+寫入請求 Schema 與 handler 共用 src/lib/api-contract.ts；公開 DTO、操作影響與欄位映射由 src/lib/public-contract.ts 定義。npm run api:export 同時產生 api.html 與 docs/openapi.json，測試驗證兩份文件的規格與程式一致。swagger-ui-dist 僅為開發依賴；內嵌時保留授權資訊。文件關閉 API 執行與外部驗證服務，不攜帶登入 Cookie，亦不載入環境變數。

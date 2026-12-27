@@ -5,3 +5,5 @@ next-env.d.ts
 test-results
 playwright-report
 *.sql
+# Generated standalone documentation includes minified vendor assets.
+api.html

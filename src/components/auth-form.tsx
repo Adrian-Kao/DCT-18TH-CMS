@@ -1,7 +1,6 @@
 "use client";
 import { useState } from "react";
-import Link from "next/link";
-import { ArrowRight, BookOpen, ShieldCheck } from "lucide-react";
+import { ArrowRight, ShieldCheck } from "lucide-react";
 import { api } from "@/lib/client-api";
 
 export function AuthForm({
@@ -100,10 +99,6 @@ export function AuthForm({
         <p className="cms-login-help">
           帳號由管理員建立並指派組別。忘記密碼請聯絡管理員重設。
         </p>
-        <Link className="api-doc-link" href="/api-docs">
-          <BookOpen size={16} />
-          查看 Swagger API 文件
-        </Link>
       </section>
       <small>DCT 18TH CMS · EMAIL & PASSWORD</small>
     </main>

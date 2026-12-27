@@ -1,10 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 export async function proxy(request: NextRequest) {
-  if (
-    request.nextUrl.pathname.startsWith("/api/v1/") ||
-    request.nextUrl.pathname === "/api/openapi"
-  )
+  if (request.nextUrl.pathname.startsWith("/api/v1/"))
     return NextResponse.next();
   let response = NextResponse.next({ request });
   response.headers.set("Cache-Control", "private, no-store");

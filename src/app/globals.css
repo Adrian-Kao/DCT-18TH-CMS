@@ -53,76 +53,9 @@
   font-size: 12px;
   margin: 22px 0;
 }
-.api-doc-link {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  text-decoration: underline;
-}
-.api-documentation {
-  max-width: 1380px;
-  margin: auto;
-  padding: 36px 24px 80px;
-}
-.api-documentation header {
-  display: flex;
-  gap: 28px;
-  justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: 30px;
-}
-.api-documentation header nav {
-  display: flex;
-  gap: 10px;
-  flex-shrink: 0;
-}
-.api-documentation h1 {
-  font-size: 30px;
-  margin: 12px 0;
-}
-.api-documentation .panel {
-  margin-bottom: 24px;
-}
-.api-table {
-  overflow-x: auto;
-}
-.api-table table {
-  width: 100%;
-  border-collapse: collapse;
-  text-align: left;
-}
-.api-table th,
-.api-table td {
-  padding: 12px;
-  vertical-align: top;
-  border-bottom: 1px solid var(--line);
-}
-.api-table th {
-  color: var(--muted);
-  font-size: 12px;
-  white-space: nowrap;
-}
-.api-documentation .swagger-ui {
-  background: white;
-  padding: 16px 0;
-  border-radius: 8px;
-}
 @media (max-width: 760px) {
   .cms-login-card {
     padding: 26px;
-  }
-  .api-documentation {
-    padding: 24px 12px;
-  }
-  .api-documentation header {
-    flex-direction: column;
-  }
-  .api-documentation .panel {
-    padding: 16px;
-  }
-  .api-table {
-    font-size: 12px;
   }
 }
 * {
